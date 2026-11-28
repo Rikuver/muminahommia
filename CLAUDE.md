@@ -34,4 +34,5 @@ Be lazy about the solution, never about reading the code first or about finishin
 - Persistent chat log and Customisation settings page: `docs/muminahommia_persistent_chat_log_and_customisation_settings_investigation.md`.
 - Pasting an image into the chat bar without sending it (investigation): `docs/muminahommia_paste_image_into_chat_bar_without_autosend_investigation.md`.
 - Input lag while gaming (Windows audit, ranked fixes): `docs/muminahommia_gaming_input_lag_audit_shortcuts_overlay_positional_audio.md`.
+- UI appearance editor (orb colours, muted-row tint), evaluation and plan: `docs/muminahommia_ui_appearance_editor_user_list_colours_evaluation.md`.
 - Porting Harri's tab design (`origin/harri-build`) onto main, current state and plan: `docs/muminahommia_harri_build_tab_design_port_handoff.md`.
