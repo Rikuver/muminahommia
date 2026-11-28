@@ -570,9 +570,9 @@ bool GlobalShortcutWin::handleHookedButton(const std::size_t slot, const QVarian
 		return false;
 	}
 
-	// The hook is called before the raw input message is generated. If we don't block the event,
-	// the raw input message arrives later on and handleButton() simply ignores it, as the state
-	// of the button didn't change. If we do block it, no raw input message is generated at all.
+	// For the keyboard, the hook is called before the raw input message is generated, and blocking the
+	// event prevents it. Mouse raw input arrives regardless and in either order; handleButton() ignores
+	// whichever report comes second, as the state of the button didn't change.
 	return handleButton(button, down);
 }
 
@@ -771,9 +771,19 @@ LRESULT CALLBACK GlobalShortcutWin::mouseHookProc(int code, WPARAM wParam, LPARA
 
 		if (isButton) {
 			const std::size_t slot = mouseSlot(static_cast< int >(button));
-			if (slot != SUPPRESS_INVALID_SLOT && self->m_suppressible[slot]
-				&& self->handleHookedButton(slot, QVariant::fromValue(button), down)) {
-				return 1;
+			if (slot != SUPPRESS_INVALID_SLOT) {
+				bool &blockedDown = self->m_mouseBlockedDown[slot - SUPPRESS_KEYBOARD_SLOTS];
+				if (!down && blockedDown) {
+					// Blocking doesn't stop mouse raw input, which may already have reported this release, so
+					// handleButton() can't be trusted to say "suppress". A lone button-up still makes apps go back.
+					blockedDown = false;
+					self->handleHookedButton(slot, QVariant::fromValue(button), down);
+					return 1;
+				}
+				if (self->m_suppressible[slot] && self->handleHookedButton(slot, QVariant::fromValue(button), down)) {
+					blockedDown = down;
+					return 1;
+				}
 			}
 		}
 	}

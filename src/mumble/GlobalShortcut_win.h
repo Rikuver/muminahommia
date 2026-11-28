@@ -228,6 +228,8 @@ protected:
 	/// right away. If focus moves elsewhere before the release, the hook lets the key-up through.
 	/// Cleared when the shortcuts change.
 	std::array< bool, SUPPRESS_KEYBOARD_SLOTS > m_pressedInOwnWindow{};
+	/// Mouse buttons whose press the hook blocked (hook thread only), so their release is always blocked too.
+	std::array< bool, SUPPRESS_SLOTS - SUPPRESS_KEYBOARD_SLOTS > m_mouseBlockedDown{};
 	bool m_wantKeyboardHook = false;
 	bool m_wantMouseHook    = false;
 	/// Set if installing a hook failed, in which case we stop offering suppression.

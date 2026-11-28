@@ -13,7 +13,10 @@ stash, reset, build or push. Bash is for read-only git only
 
 1. Scope: the prompt names a range (`HEAD~1..HEAD`, a SHA) or means the working
    tree (`git diff HEAD`). Start with `git diff --stat` for that scope.
-2. Read `CLAUDE.md`, then the diff. For each changed function read enough of the
+2. Read `CLAUDE.md`, then the diff one file at a time (`git diff -U3 -- <file>`,
+   or `git show <sha> -- <file>`), never the whole range in one command; skip
+   `.ui` hunks unless the change is UI. For big files (`MainWindow.cpp`) read
+   only the changed functions (`grep -n 'Class::name'`, then Read ~60 lines). For each changed function read enough of the
    surrounding code to trace callers (`Grep` for the name in `src/`).
 3. Check, only where the diff touches it:
    - **Correctness:** null/dangling pointers (Qt parent ownership, `deleteLater`),

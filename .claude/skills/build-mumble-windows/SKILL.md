@@ -5,6 +5,21 @@ description: Build and launch the Mumble client of this fork on Windows from Cla
 
 # Build and run the Mumble client (Windows)
 
+## Compile check first (no need to close Mumble)
+
+To check that a change compiles, use this instead of a full build. It compiles
+without linking, so a running `mumble.exe` doesn't block it and you don't ask
+the user to close anything. Don't write your own vcvars/ninja batch file.
+
+```powershell
+cmd /c "C:\Users\Meh\Desktop\Projects\muminahommia\build_windows_compile_only_no_link.bat" 2>&1 | Select-String -Pattern "error C|error LNK|FAILED|COMPILE (OK|FAILED)" | Select-Object -First 30
+```
+
+- No arguments = all client objects (`mumble_client_object_lib`). One file:
+  pass `src\mumble\CMakeFiles\mumble_client_object_lib.dir\MainWindow.cpp.obj`.
+- Ends with `COMPILE OK` (exit 0) or `COMPILE FAILED` (exit 1, every failing file listed).
+- Do the full build below only when the user wants to run the app.
+
 ## Build
 
 1. Close a running Mumble first, or linking fails with LNK1104 (the script refuses).
