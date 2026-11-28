@@ -9,6 +9,7 @@
 #include "ACLEditor.h"
 #include "About.h"
 #include "AudioInput.h"
+#include "AudioProfiles.h"
 #include "AudioStats.h"
 #include "AudioWizard.h"
 #include "BanEditor.h"
@@ -80,6 +81,8 @@
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QInputDialog>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QMenu>
+#include <QtWidgets/QToolButton>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QScrollBar>
 #include <QtWidgets/QSlider>
@@ -587,6 +590,7 @@ void MainWindow::setupGui() {
 	updateTransmitModeComboBox(Global::get().s.atTransmit);
 
 	setupOutputVolumeSlider();
+	setupAudioProfileButtons();
 
 #ifdef Q_OS_WIN
 	setupView(false);
@@ -677,7 +681,8 @@ void MainWindow::updateToolbarLayout() {
 		{ QLatin1String("config"), { qaConfigDialog } },
 		{ QLatin1String("filter"), { qaFilterToggle } },
 		{ QLatin1String("search"), { qaSearch } },
-		{ QLatin1String("volume"), { qaOutputVolumeSlider, qaOutputVolumeLabel } }
+		{ QLatin1String("volume"), { qaOutputVolumeSlider, qaOutputVolumeLabel } },
+		{ QLatin1String("profiles"), { qaAudioProfiles } }
 	};
 
 	// nullptr in the list = separator
@@ -716,6 +721,113 @@ void MainWindow::updateToolbarLayout() {
 	}
 }
 
+void MainWindow::setupAudioProfileButtons() {
+	qwAudioProfiles = new QWidget(qtIconToolbar);
+	QHBoxLayout *layout = new QHBoxLayout(qwAudioProfiles);
+	layout->setContentsMargins(2, 0, 2, 0);
+	layout->setSpacing(2);
+
+	for (int i = 0; i < AudioProfiles::Count; ++i) {
+		QToolButton *button = new QToolButton(qwAudioProfiles);
+		button->setCheckable(true);
+		button->setContextMenuPolicy(Qt::CustomContextMenu);
+		// Keeps the chat bar focused, like the volume slider
+		button->setFocusPolicy(Qt::TabFocus);
+		connect(button, &QToolButton::clicked, this, [this, i]() { onAudioProfileClicked(i); });
+		connect(button, &QWidget::customContextMenuRequested, this,
+				[this, i, button](const QPoint &pos) { showAudioProfileMenu(i, button->mapToGlobal(pos)); });
+		layout->addWidget(button);
+		qlAudioProfileButtons << button;
+	}
+
+	qaAudioProfiles = qtIconToolbar->addWidget(qwAudioProfiles);
+	updateAudioProfileButtons();
+}
+
+void MainWindow::updateAudioProfileButtons() {
+	if (qlAudioProfileButtons.isEmpty()) {
+		return;
+	}
+	const int active = AudioProfiles::activeSlot();
+	for (int i = 0; i < qlAudioProfileButtons.size(); ++i) {
+		QToolButton *button = qlAudioProfileButtons.at(i);
+		const QString name  = AudioProfiles::name(i);
+		const bool empty    = AudioProfiles::isEmpty(i);
+
+		// "&&" shows a literal & instead of a shortcut marker
+		button->setText(name.isEmpty() ? QString::number(i + 1) : QString(name).replace(QLatin1Char('&'), QLatin1String("&&")));
+		button->setChecked(i == active);
+		const QString tip = empty ? tr("Audio profile %1 is empty. Click to save the current audio settings here.")
+										.arg(i + 1)
+								  : tr("Audio profile \"%1\". Click to use it, right-click for more.").arg(name);
+		button->setToolTip(tip);
+		button->setAccessibleName(empty ? tr("Audio profile %1 (empty)").arg(i + 1)
+										: tr("Audio profile %1: %2").arg(i + 1).arg(name));
+	}
+}
+
+void MainWindow::onAudioProfileClicked(int slot) {
+	if (AudioProfiles::isEmpty(slot)) {
+		AudioProfiles::saveCurrent(slot, tr("Profile %1").arg(slot + 1));
+		Global::get().s.save();
+		updateAudioProfileButtons();
+		return;
+	}
+
+	if (slot == AudioProfiles::activeSlot()) {
+		return; // already in use, a restart would only cause a gap
+	}
+
+	// Same sequence as ConfigDialog::apply(): devices and processing are only read when audio starts
+	Audio::stop();
+	AudioProfiles::apply(slot);
+	if (!Global::get().s.bAttenuateOthersOnTalk) {
+		Global::get().bAttenuateOthers = false;
+	}
+	Global::get().iPushToTalk = 0;
+	Audio::start();
+
+	updateTransmitModeComboBox(Global::get().s.atTransmit);
+	updateOutputVolumeSlider();
+	Global::get().s.save();
+	updateAudioProfileButtons();
+}
+
+void MainWindow::showAudioProfileMenu(int slot, const QPoint &globalPos) {
+	QMenu menu(this);
+	const bool empty = AudioProfiles::isEmpty(slot);
+
+	QAction *save = menu.addAction(empty ? tr("Save current audio settings here")
+										 : tr("Overwrite with current audio settings"));
+	QAction *rename = menu.addAction(tr("Rename..."));
+	QAction *clear  = menu.addAction(tr("Clear"));
+	rename->setEnabled(!empty);
+	clear->setEnabled(!empty);
+
+	QAction *chosen = menu.exec(globalPos);
+	if (!chosen) {
+		return;
+	}
+
+	if (chosen == save) {
+		const QString name = empty ? tr("Profile %1").arg(slot + 1) : AudioProfiles::name(slot);
+		AudioProfiles::saveCurrent(slot, name);
+	} else if (chosen == rename) {
+		bool ok            = false;
+		const QString name = QInputDialog::getText(this, tr("Rename audio profile"), tr("Name:"), QLineEdit::Normal,
+												   AudioProfiles::name(slot), &ok)
+								 .trimmed();
+		if (!ok || name.isEmpty()) {
+			return;
+		}
+		AudioProfiles::rename(slot, name);
+	} else if (chosen == clear) {
+		AudioProfiles::clear(slot);
+	}
+	Global::get().s.save();
+	updateAudioProfileButtons();
+}
+
 void MainWindow::updateOutputVolumeSlider() {
 	if (!qsOutputVolume) {
 		return;
@@ -733,6 +845,8 @@ void MainWindow::updateOutputVolumeLabel(int percent) {
 				 percent > 100 ? QColor(Qt::red) : qtIconToolbar->palette().color(QPalette::WindowText));
 	qlOutputVolume->setPalette(pal);
 	qlOutputVolume->setText(tr("%1 %").arg(percent));
+	// Volume is part of an audio profile, so the highlighted profile may change
+	updateAudioProfileButtons();
 
 	const QString tip = tr("Output volume: %1 %").arg(percent);
 	qsOutputVolume->setToolTip(tip);
@@ -1074,6 +1188,7 @@ void MainWindow::updateUserModel() {
 }
 
 void MainWindow::updateTransmitModeComboBox(Settings::AudioTransmit newMode) {
+	updateAudioProfileButtons();
 	switch (newMode) {
 		case Settings::Continuous:
 			qcbTransmitMode->setCurrentIndex(0);
@@ -4562,6 +4677,7 @@ void MainWindow::openConfigDialog() {
 	const int result = dlg->exec();
 	// Apply and OK both change fVolume, Cancel may restore it
 	updateOutputVolumeSlider();
+	updateAudioProfileButtons();
 
 	if (result == QDialog::Accepted) {
 		setupView(false);

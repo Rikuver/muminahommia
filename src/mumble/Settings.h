@@ -384,6 +384,8 @@ struct Settings {
 	bool bChatStripReceivedFormatting = true;
 	/// Top bar buttons, order and hidden ones, empty = stock layout (see ToolbarLayout.h)
 	QStringList qslToolbarLayout = {};
+	/// Audio settings profiles, one JSON entry per slot, empty = unused (see AudioProfiles.h)
+	QStringList qslAudioProfiles = {};
 
 	QPoint qpTalkingUI_Position              = UNSPECIFIED_POSITION;
 	bool bShowTalkingUI                      = false;

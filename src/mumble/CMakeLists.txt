@@ -100,6 +100,8 @@ set(MUMBLE_SOURCES
 	"AudioOutputCache.h"
 	"AudioInput.cpp"
 	"AudioInput.h"
+	"AudioProfiles.cpp"
+	"AudioProfiles.h"
 	"AudioInput.ui"
 	"AudioOutput.cpp"
 	"AudioOutput.h"

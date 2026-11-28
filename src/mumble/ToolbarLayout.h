@@ -30,7 +30,8 @@ inline const Item *items(int &count) {
 								 { "config", QT_TRANSLATE_NOOP("ToolbarLayout", "Settings"), "qaConfigDialog" },
 								 { "filter", QT_TRANSLATE_NOOP("ToolbarLayout", "Filter"), "qaFilterToggle" },
 								 { "search", QT_TRANSLATE_NOOP("ToolbarLayout", "Search"), "qaSearch" },
-								 { "volume", QT_TRANSLATE_NOOP("ToolbarLayout", "Output volume slider"), nullptr } };
+								 { "volume", QT_TRANSLATE_NOOP("ToolbarLayout", "Output volume slider"), nullptr },
+								 { "profiles", QT_TRANSLATE_NOOP("ToolbarLayout", "Audio profile buttons"), nullptr } };
 	count = static_cast< int >(sizeof(list) / sizeof(list[0]));
 	return list;
 }
@@ -59,7 +60,7 @@ inline const char *actionName(const QString &id) {
 
 inline QStringList defaultLayout() {
 	return { "connect", "info", "|", "mute", "deafen", "record", "|", "comment", "|", "transmit",
-			 "|",       "config", "|", "filter", "|", "search", "volume" };
+			 "profiles", "|", "config", "|", "filter", "|", "search", "volume" };
 }
 
 /// Cleans up a stored layout: unknown ids dropped, built-in buttons missing from it appended (shown),

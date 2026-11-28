@@ -182,7 +182,8 @@
 	PROCESS(ui, CHAT_HISTORY_DIRECTORY_KEY, qsChatHistoryDirectory)              \
 	PROCESS(ui, CHAT_SEND_AS_TYPED_KEY, bChatSendAsTyped)                        \
 	PROCESS(ui, CHAT_STRIP_RECEIVED_FORMATTING_KEY, bChatStripReceivedFormatting)  \
-	PROCESS(ui, TOOLBAR_LAYOUT_KEY, qslToolbarLayout)
+	PROCESS(ui, TOOLBAR_LAYOUT_KEY, qslToolbarLayout)                                \
+	PROCESS(ui, AUDIO_PROFILES_KEY, qslAudioProfiles)
 
 
 #define UPDATE_SETTINGS                                         \

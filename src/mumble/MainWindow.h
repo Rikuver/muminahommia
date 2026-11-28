@@ -49,6 +49,7 @@ class UserLocalVolumeSlider;
 
 struct ShortcutTarget;
 class QLabel;
+class QToolButton;
 class QSlider;
 class QTabWidget;
 
@@ -229,6 +230,15 @@ protected:
 	void setupOutputVolumeSlider();
 	void updateOutputVolumeSlider();
 	void updateOutputVolumeLabel(int percent);
+
+	// Audio profile buttons on the icon toolbar (see AudioProfiles.h)
+	QWidget *qwAudioProfiles                = nullptr;
+	QAction *qaAudioProfiles                = nullptr;
+	QList< QToolButton * > qlAudioProfileButtons;
+	void setupAudioProfileButtons();
+	void updateAudioProfileButtons();
+	void onAudioProfileClicked(int slot);
+	void showAudioProfileMenu(int slot, const QPoint &globalPos);
 
 	// Ping label to the right of the chat bar
 	QLabel *qlPing = nullptr;
