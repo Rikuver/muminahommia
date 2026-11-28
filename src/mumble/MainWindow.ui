@@ -1042,6 +1042,20 @@ the channel's context menu.</string>
     <string>Moves this user to your current channel.</string>
    </property>
   </action>
+  <action name="qaUserAutoGain">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Auto-&amp;gain volume</string>
+   </property>
+   <property name="toolTip">
+    <string>Levels this user's voice for you: shouting is turned down, whispering is turned up.</string>
+   </property>
+   <property name="whatsThis">
+    <string>Automatically evens out this user's loudness on your side only. Tune it on the Customisation settings page.</string>
+   </property>
+  </action>
   <action name="qaUserLocalIgnoreTTS">
    <property name="checkable">
     <bool>true</bool>

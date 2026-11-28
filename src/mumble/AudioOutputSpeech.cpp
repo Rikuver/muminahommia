@@ -6,6 +6,7 @@
 #include "AudioOutputSpeech.h"
 
 #include "Audio.h"
+#include "AutoGainLimiter.h"
 #include "ClientUser.h"
 #include "PacketDataStream.h"
 #include "Utils.h"
@@ -444,6 +445,19 @@ bool AudioOutputSpeech::prepareSampleBuffer(unsigned int frameCount) {
 				speex_resampler_process_interleaved_float(srs, fResamplerBuffer, &inlen, pfBuffer + iBufferFilled,
 														  &outlen);
 			}
+		}
+		if (p && p->bAutoGain && bLastAlive) {
+			const Settings &s = Global::get().s;
+			AutoGainLimiter::Params params;
+			params.targetDb   = static_cast< float >(s.iAutoGainTargetDb);
+			params.maxBoostDb = static_cast< float >(s.iAutoGainMaxBoostDb);
+			params.maxCutDb   = static_cast< float >(s.iAutoGainMaxCutDb);
+			params.attackMs   = static_cast< float >(s.iAutoGainAttackMs);
+			params.releaseMs  = static_cast< float >(s.iAutoGainReleaseMs);
+			params.gateDb     = static_cast< float >(s.iAutoGainGateDb);
+			params.ceilingDb  = static_cast< float >(s.iAutoGainCeilingDb);
+			AutoGainLimiter::process(pfBuffer + iBufferFilled, outlen, channels, static_cast< float >(iMixerFreq),
+									 params, p->autoGainState);
 		}
 		iBufferFilled += outlen * channels;
 	}

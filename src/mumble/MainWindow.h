@@ -145,6 +145,8 @@ public:
 	void setShowDockTitleBars(bool doShow);
 	void updateAudioToolTips();
 	void updateTrayIcon();
+	/// Tray talking icons, recoloured per the user list colours (see UserListAppearance.h)
+	void loadTalkingIcons();
 	void updateUserModel();
 	void focusNextMainWidget();
 	QPair< QByteArray, QImage > openImageFile();
@@ -307,6 +309,7 @@ public slots:
 	void on_qaUserPrioritySpeaker_triggered();
 	void on_qaUserLocalIgnore_triggered();
 	void on_qaUserLocalIgnoreTTS_triggered();
+	void on_qaUserAutoGain_triggered();
 	void on_qaUserLocalMute_triggered();
 	void on_qaUserLocalNickname_triggered();
 	void on_qaUserTextMessage_triggered();

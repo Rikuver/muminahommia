@@ -66,6 +66,13 @@ const SettingsKey INPUT_CHANNEL_MASK_KEY                      = { "input_channel
 const SettingsKey ALLOW_LOW_DELAY_MODE_KEY                    = { "allow_low_delay_mode" };
 const SettingsKey VOICE_HOLD_KEY                              = { "voice_hold" };
 const SettingsKey OUTPUT_DELAY_KEY                            = { "output_delay" };
+const SettingsKey AUTO_GAIN_TARGET_KEY                        = { "auto_gain_target_db" };
+const SettingsKey AUTO_GAIN_MAX_BOOST_KEY                     = { "auto_gain_max_boost_db" };
+const SettingsKey AUTO_GAIN_MAX_CUT_KEY                       = { "auto_gain_max_cut_db" };
+const SettingsKey AUTO_GAIN_ATTACK_KEY                        = { "auto_gain_attack_ms" };
+const SettingsKey AUTO_GAIN_RELEASE_KEY                       = { "auto_gain_release_ms" };
+const SettingsKey AUTO_GAIN_GATE_KEY                          = { "auto_gain_gate_db" };
+const SettingsKey AUTO_GAIN_CEILING_KEY                       = { "auto_gain_ceiling_db" };
 const SettingsKey ECHO_CANCEL_MODE_KEY                        = { "echo_cancel_mode" };
 const SettingsKey EXCLUSIVE_INPUT_KEY                         = { "exclusive_input" };
 const SettingsKey EXCLUSIVE_OUTPUT_KEY                        = { "exclusive_output" };
@@ -214,6 +221,7 @@ const SettingsKey CHAT_SEND_AS_TYPED_KEY               = { "chat_send_as_typed" 
 const SettingsKey CHAT_STRIP_RECEIVED_FORMATTING_KEY   = { "chat_strip_received_formatting" };
 const SettingsKey TOOLBAR_LAYOUT_KEY                   = { "toolbar_layout" };
 const SettingsKey AUDIO_PROFILES_KEY                   = { "audio_profiles" };
+const SettingsKey USER_LIST_COLOURS_KEY                = { "user_list_colours" };
 
 // Last connection
 const SettingsKey LAST_USERNAME_KEY    = { "username" };

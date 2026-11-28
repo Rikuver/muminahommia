@@ -43,6 +43,8 @@ public:
 	bool isLocalIgnored(const QString &hash);
 	void setLocalIgnored(const QString &hash, bool ignored);
 
+	bool isUserAutoGain(const QString &hash);
+	void setUserAutoGain(const QString &hash, bool enabled);
 	bool isLocalIgnoredTTS(const QString &hash);
 	void setLocalIgnoredTTS(const QString &hash, bool ignoredTTS);
 

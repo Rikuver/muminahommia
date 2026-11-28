@@ -50,6 +50,13 @@
 	PROCESS(audio, ALLOW_LOW_DELAY_MODE_KEY, bAllowLowDelay)                                \
 	PROCESS(audio, VOICE_HOLD_KEY, iVoiceHold)                                              \
 	PROCESS(audio, OUTPUT_DELAY_KEY, iOutputDelay)                                          \
+	PROCESS(audio, AUTO_GAIN_TARGET_KEY, iAutoGainTargetDb)                                 \
+	PROCESS(audio, AUTO_GAIN_MAX_BOOST_KEY, iAutoGainMaxBoostDb)                            \
+	PROCESS(audio, AUTO_GAIN_MAX_CUT_KEY, iAutoGainMaxCutDb)                                \
+	PROCESS(audio, AUTO_GAIN_ATTACK_KEY, iAutoGainAttackMs)                                 \
+	PROCESS(audio, AUTO_GAIN_RELEASE_KEY, iAutoGainReleaseMs)                               \
+	PROCESS(audio, AUTO_GAIN_GATE_KEY, iAutoGainGateDb)                                     \
+	PROCESS(audio, AUTO_GAIN_CEILING_KEY, iAutoGainCeilingDb)                               \
 	PROCESS(audio, ECHO_CANCEL_MODE_KEY, echoOption)                                        \
 	PROCESS(audio, EXCLUSIVE_INPUT_KEY, bExclusiveInput)                                    \
 	PROCESS(audio, EXCLUSIVE_OUTPUT_KEY, bExclusiveOutput)                                  \
@@ -183,7 +190,8 @@
 	PROCESS(ui, CHAT_SEND_AS_TYPED_KEY, bChatSendAsTyped)                        \
 	PROCESS(ui, CHAT_STRIP_RECEIVED_FORMATTING_KEY, bChatStripReceivedFormatting)  \
 	PROCESS(ui, TOOLBAR_LAYOUT_KEY, qslToolbarLayout)                                \
-	PROCESS(ui, AUDIO_PROFILES_KEY, qslAudioProfiles)
+	PROCESS(ui, AUDIO_PROFILES_KEY, qslAudioProfiles)                                \
+	PROCESS(ui, USER_LIST_COLOURS_KEY, qslUserListColours)
 
 
 #define UPDATE_SETTINGS                                         \

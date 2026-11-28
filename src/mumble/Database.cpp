@@ -203,6 +203,12 @@ Database::Database(const QString &dbname) {
 		query, QLatin1String("CREATE UNIQUE INDEX IF NOT EXISTS `ignored_tts_hash` ON `ignored_tts`(`hash`)"));
 
 	execQueryAndLogFailure(
+		query, QLatin1String(
+				   "CREATE TABLE IF NOT EXISTS `auto_gain` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `hash` TEXT)"));
+	execQueryAndLogFailure(
+		query, QLatin1String("CREATE UNIQUE INDEX IF NOT EXISTS `auto_gain_hash` ON `auto_gain`(`hash`)"));
+
+	execQueryAndLogFailure(
 		query,
 		QLatin1String("CREATE TABLE IF NOT EXISTS `muted` (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `hash` TEXT)"));
 	execQueryAndLogFailure(query, QLatin1String("CREATE UNIQUE INDEX IF NOT EXISTS `muted_hash` ON `muted`(`hash`)"));
@@ -333,6 +339,26 @@ void Database::setLocalIgnoredTTS(const QString &hash, bool ignoredTTS) {
 		query.prepare(QLatin1String("INSERT INTO `ignored_tts` (`hash`) VALUES (?)"));
 	else
 		query.prepare(QLatin1String("DELETE FROM `ignored_tts` WHERE `hash` = ?"));
+	query.addBindValue(hash);
+	execQueryAndLogFailure(query);
+}
+
+bool Database::isUserAutoGain(const QString &hash) {
+	QSqlQuery query(db);
+
+	query.prepare(QLatin1String("SELECT `hash` FROM `auto_gain` WHERE `hash` = ?"));
+	query.addBindValue(hash);
+	execQueryAndLogFailure(query);
+	return query.next();
+}
+
+void Database::setUserAutoGain(const QString &hash, bool enabled) {
+	QSqlQuery query(db);
+
+	if (enabled)
+		query.prepare(QLatin1String("INSERT OR IGNORE INTO `auto_gain` (`hash`) VALUES (?)"));
+	else
+		query.prepare(QLatin1String("DELETE FROM `auto_gain` WHERE `hash` = ?"));
 	query.addBindValue(hash);
 	execQueryAndLogFailure(query);
 }

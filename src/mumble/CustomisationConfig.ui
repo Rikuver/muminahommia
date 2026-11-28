@@ -214,7 +214,7 @@
       <item>
        <widget class="QLabel" name="qlToolbarHidden">
         <property name="text">
-         <string>Hidden (drag a button here to hide it, or back up to show it):</string>
+         <string>Hidden (drag a button here to hide it, or back up to show it; drag the | up to add a separator):</string>
         </property>
         <property name="buddy">
          <cstring>qlwToolbarHidden</cstring>
@@ -284,7 +284,7 @@
         <item>
          <widget class="QPushButton" name="qpbToolbarAddSeparator">
           <property name="toolTip">
-           <string>Adds a divider line to the top bar. Drag it to the hidden area to remove it.</string>
+           <string>Adds a divider line to the top bar. Drag it to the hidden area to remove it. You can also drag the | from the hidden area.</string>
           </property>
           <property name="text">
            <string>Add separator</string>
@@ -301,6 +301,39 @@
        </layout>
       </item>
      </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="qgbProfileShortcuts">
+     <property name="title">
+      <string>Audio profile shortcuts</string>
+     </property>
+     <property name="toolTip">
+      <string>Keys or buttons that switch to an audio profile, also when Mumble is not in focus. The same shortcuts can be edited on the Shortcuts page. Does nothing for an empty profile.</string>
+     </property>
+     <layout class="QGridLayout" name="qglProfileShortcuts"/>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="qgbUserListColours">
+     <property name="title">
+      <string>User list colours</string>
+     </property>
+     <property name="toolTip">
+      <string>Colours for the talk orb, the row background and the name in the user list. When several states apply, the first one in this list that has a colour wins. The mute and deafen icons stay as well. Takes effect after Apply or OK.</string>
+     </property>
+     <layout class="QGridLayout" name="qglUserListColours"/>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="qgbAutoGain">
+     <property name="title">
+      <string>Auto-gain (per user)</string>
+     </property>
+     <property name="toolTip">
+      <string>Turn it on for a user in their right-click menu. Their shouting is turned down and their whispering turned up, on your side only. A sudden shout can never go above the peak limit. Takes effect after Apply or OK.</string>
+     </property>
+     <layout class="QGridLayout" name="qglAutoGain"/>
     </widget>
    </item>
    <item>

@@ -53,6 +53,7 @@
 #include "UserInformation.h"
 #include "UserLocalNicknameDialog.h"
 #include "UserLocalVolumeSlider.h"
+#include "UserListAppearance.h"
 #include "UserModel.h"
 #include "Utils.h"
 #include "VersionCheck.h"
@@ -116,10 +117,7 @@ MainWindow::MainWindow(QWidget *p)
 	SvgIcon::addSvgPixmapsToIcon(qiIconMutePushToMute, QLatin1String("skin:muted_pushtomute.svg"));
 	SvgIcon::addSvgPixmapsToIcon(qiIconDeafSelf, QLatin1String("skin:deafened_self.svg"));
 	SvgIcon::addSvgPixmapsToIcon(qiIconDeafServer, QLatin1String("skin:deafened_server.svg"));
-	SvgIcon::addSvgPixmapsToIcon(qiTalkingOff, QLatin1String("skin:talking_off.svg"));
-	SvgIcon::addSvgPixmapsToIcon(qiTalkingOn, QLatin1String("skin:talking_on.svg"));
-	SvgIcon::addSvgPixmapsToIcon(qiTalkingShout, QLatin1String("skin:talking_alt.svg"));
-	SvgIcon::addSvgPixmapsToIcon(qiTalkingWhisper, QLatin1String("skin:talking_whisper.svg"));
+	loadTalkingIcons();
 
 #ifdef Q_OS_MAC
 	if (QFile::exists(QLatin1String("skin:mumble.icns")))
@@ -429,6 +427,22 @@ void MainWindow::createActions() {
 		new GlobalShortcut(this, GlobalShortcutType::HelpVersionCheck, tr("Check for update", "Global Shortcut"));
 	gsHelpVersionCheck->setObjectName(QLatin1String("gsHelpVersionCheck"));
 	gsHelpVersionCheck->qsWhatsThis = tr("This will check if mumble is up to date");
+
+	// Audio profile shortcuts (personal customisation, see AudioProfiles.h)
+	static_assert(AudioProfiles::Count == 5, "Add or remove GlobalShortcutType::AudioProfileN entries to match");
+	for (int slot = 0; slot < AudioProfiles::Count; ++slot) {
+		GlobalShortcut *gs = new GlobalShortcut(this, GlobalShortcutType::AudioProfile1 + slot,
+												tr("Use audio profile %1", "Global Shortcut").arg(slot + 1));
+		gs->setObjectName(QString::fromLatin1("gsAudioProfile%1").arg(slot + 1));
+		gs->qsWhatsThis = tr("This will switch to audio profile %1. Nothing happens if the profile is empty.",
+							 "Global Shortcut")
+							  .arg(slot + 1);
+		connect(gs, &GlobalShortcut::triggered, this, [this, slot](bool down, QVariant) {
+			if (down && !AudioProfiles::isEmpty(slot)) {
+				onAudioProfileClicked(slot);
+			}
+		});
+	}
 
 #ifndef Q_OS_MAC
 	qstiIcon->show();
@@ -1153,6 +1167,19 @@ void MainWindow::updateAudioToolTips() {
 		qaAudioDeaf->setToolTip(tr("Undeafen yourself"));
 	else
 		qaAudioDeaf->setToolTip(tr("Deafen yourself"));
+}
+
+void MainWindow::loadTalkingIcons() {
+	UserListAppearance::reload();
+	const auto load = [](const char *file, UserListAppearance::Slot slot) {
+		QIcon icon;
+		SvgIcon::addSvgPixmapsToIcon(icon, QLatin1String(file));
+		return UserListAppearance::tintedOrb(icon, slot);
+	};
+	qiTalkingOff     = load("skin:talking_off.svg", UserListAppearance::OrbIdle);
+	qiTalkingOn      = load("skin:talking_on.svg", UserListAppearance::OrbTalking);
+	qiTalkingShout   = load("skin:talking_alt.svg", UserListAppearance::OrbShouting);
+	qiTalkingWhisper = load("skin:talking_whisper.svg", UserListAppearance::OrbWhispering);
 }
 
 void MainWindow::updateTrayIcon() {
@@ -2076,6 +2103,7 @@ void MainWindow::qmUser_aboutToShow() {
 	qmUser->addAction(qaUserLocalIgnore);
 	if (Global::get().s.bTTS)
 		qmUser->addAction(qaUserLocalIgnoreTTS);
+	qmUser->addAction(qaUserAutoGain);
 
 	if (p && !isSelf) {
 		qmUser->addSeparator();
@@ -2146,6 +2174,7 @@ void MainWindow::qmUser_aboutToShow() {
 		qaUserLocalMute->setEnabled(false);
 		qaUserLocalIgnore->setEnabled(false);
 		qaUserLocalIgnoreTTS->setEnabled(false);
+		qaUserAutoGain->setEnabled(false);
 		qaUserCommentReset->setEnabled(false);
 		qaUserTextureReset->setEnabled(false);
 		qaUserCommentView->setEnabled(false);
@@ -2157,6 +2186,7 @@ void MainWindow::qmUser_aboutToShow() {
 		qaUserLocalMute->setEnabled(!isSelf);
 		qaUserLocalIgnore->setEnabled(!isSelf);
 		qaUserLocalIgnoreTTS->setEnabled(!isSelf);
+		qaUserAutoGain->setEnabled(!isSelf);
 		// If the server's version is less than 1.4.0 it won't support the new permission to reset a comment/avatar, so
 		// fall back to the old method
 		if (Global::get().sh->m_version < Version::fromComponents(1, 4, 0)) {
@@ -2180,6 +2210,7 @@ void MainWindow::qmUser_aboutToShow() {
 		qaUserLocalMute->setChecked(p->bLocalMute);
 		qaUserLocalIgnore->setChecked(p->bLocalIgnore);
 		qaUserLocalIgnoreTTS->setChecked(p->bLocalIgnoreTTS);
+		qaUserAutoGain->setChecked(p->bAutoGain);
 	}
 	updateMenuPermissions();
 }
@@ -2257,6 +2288,21 @@ void MainWindow::on_qaUserLocalIgnore_triggered() {
 		Global::get().db->setLocalIgnored(p->qsHash, ignored);
 	} else {
 		logChangeNotPermanent(QObject::tr("Ignore Messages"), p);
+	}
+}
+
+void MainWindow::on_qaUserAutoGain_triggered() {
+	ClientUser *p = getContextMenuUser();
+	if (!p) {
+		return;
+	}
+
+	p->bAutoGain = qaUserAutoGain->isChecked();
+	p->autoGainState = {};
+	if (!p->qsHash.isEmpty()) {
+		Global::get().db->setUserAutoGain(p->qsHash, p->bAutoGain);
+	} else {
+		logChangeNotPermanent(QObject::tr("Auto-gain"), p);
 	}
 }
 

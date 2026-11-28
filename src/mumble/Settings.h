@@ -284,6 +284,15 @@ struct Settings {
 	bool bAttenuateLoopbacks            = false;
 	int iOutputDelay                    = 5;
 
+	// Per-user auto-gain (see AutoGainLimiter.h); the per-user on/off switch is in the user context menu
+	int iAutoGainTargetDb   = -20;
+	int iAutoGainMaxBoostDb = 12;
+	int iAutoGainMaxCutDb   = 12;
+	int iAutoGainAttackMs   = 50;
+	int iAutoGainReleaseMs  = 1000;
+	int iAutoGainGateDb     = -50;
+	int iAutoGainCeilingDb  = -6;
+
 	QString qsALSAInput        = QStringLiteral("default");
 	QString qsALSAOutput       = QStringLiteral("default");
 	uint8_t pipeWireInput      = 1;
@@ -386,6 +395,8 @@ struct Settings {
 	QStringList qslToolbarLayout = {};
 	/// Audio settings profiles, one JSON entry per slot, empty = unused (see AudioProfiles.h)
 	QStringList qslAudioProfiles = {};
+	/// User list colours, "key=#aarrggbb" entries, missing = default (see UserListAppearance.h)
+	QStringList qslUserListColours = {};
 
 	QPoint qpTalkingUI_Position              = UNSPECIFIED_POSITION;
 	bool bShowTalkingUI                      = false;

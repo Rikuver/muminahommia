@@ -9,6 +9,7 @@
 #include <QtCore/QHash>
 #include <QtCore/QReadWriteLock>
 
+#include "AutoGainLimiter.h"
 #include "Settings.h"
 #include "Timer.h"
 #include "User.h"
@@ -27,6 +28,8 @@ public:
 	Timer tLastTalkStateChange;
 	bool bLocalIgnore;
 	bool bLocalIgnoreTTS;
+	bool bAutoGain = false; ///< receiver-side auto-gain for this user (see AutoGainLimiter.h)
+	AutoGainLimiter::State autoGainState;
 	bool bLocalMute;
 
 	float fPowerMin, fPowerMax;
