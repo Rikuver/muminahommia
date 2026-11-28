@@ -1,6 +1,6 @@
 # UI appearance editor on the Customisation page — evaluation
 
-Date: 2026-11-28. Status: evaluated, nothing built yet.
+Date: 2026-11-28. Status: option 1 built (all of it: orbs, row tints, name colours), compiles; not yet linked or run in the app, not committed.
 
 ## Question
 
@@ -56,3 +56,11 @@ Mumble's look is split across QSS, SVG skins, hardcoded painting and HTML in the
 ## Next step
 
 Build option 1, starting with row tint for muted users (smallest, visible result), then orb colours, then name colours.
+
+## Current state (2026-11-28)
+
+- Code: `src/mumble/UserListAppearance.{h,cpp}` (colours, orb tint, row/name state priority deafened > muted > talking > friend), setting `user_list_colours` (`Settings::qslUserListColours`, entries `key=#aarrggbb`, `key=` = no colour), group "User list colours" on the Customisation page, applied on Apply/OK via `CustomisationConfig::accept()`.
+- Default: muted rows get red `#5aed1c24` (alpha 90); everything else looks stock.
+- Fixed while building: `UserDelegate::paint` painted `BackgroundRole` twice, so translucent tints looked ~1.8x stronger; now cleared from the style option after the manual fill.
+- Not covered: the Talking UI window and search dialog still use the uncoloured orbs.
+- Next step: close Mumble, run the full build, check the page and a muted user's row (also when selected), then commit.
