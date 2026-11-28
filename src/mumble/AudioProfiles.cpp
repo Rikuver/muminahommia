@@ -49,16 +49,24 @@ static json captureCurrent() {
 	return data;
 }
 
-static json entry(int slot) {
+static const json &entry(int slot) {
+	static const json none;
 	const QStringList &list = Global::get().s.qslAudioProfiles;
-	if (slot < 0 || slot >= list.size() || list.at(slot).isEmpty()) {
-		return json();
+	if (slot < 0 || slot >= Count || slot >= list.size() || list.at(slot).isEmpty()) {
+		return none;
 	}
-	const json parsed = json::parse(list.at(slot).toStdString(), nullptr, false);
-	// A hand-edited or corrupt entry counts as empty instead of throwing later
-	const bool valid = parsed.is_object() && parsed.contains("name") && parsed["name"].is_string()
-					   && parsed.contains("data") && parsed["data"].is_object();
-	return valid ? parsed : json();
+	// Re-parsed only when the stored string changes: the top bar asks on every volume or transmit change
+	static QString cachedRaw[Count];
+	static json cachedParsed[Count];
+	if (cachedRaw[slot] != list.at(slot)) {
+		json parsed = json::parse(list.at(slot).toStdString(), nullptr, false);
+		// A hand-edited or corrupt entry counts as empty instead of throwing later
+		const bool valid = parsed.is_object() && parsed.contains("name") && parsed["name"].is_string()
+						   && parsed.contains("data") && parsed["data"].is_object();
+		cachedParsed[slot] = valid ? std::move(parsed) : json();
+		cachedRaw[slot]    = list.at(slot);
+	}
+	return cachedParsed[slot];
 }
 
 static void store(int slot, const json &value) {
@@ -74,7 +82,7 @@ bool isEmpty(int slot) {
 }
 
 QString name(int slot) {
-	const json e = entry(slot);
+	const json &e = entry(slot);
 	return e.is_null() ? QString() : QString::fromStdString(e.value("name", std::string()));
 }
 
@@ -100,7 +108,7 @@ void clear(int slot) {
 int activeSlot() {
 	const json current = captureCurrent();
 	for (int slot = 0; slot < Count; ++slot) {
-		const json e = entry(slot);
+		const json &e = entry(slot);
 		if (!e.is_null() && e.contains("data") && e["data"] == current) {
 			return slot;
 		}

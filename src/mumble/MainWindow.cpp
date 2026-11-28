@@ -652,7 +652,12 @@ void MainWindow::setupOutputVolumeSlider() {
 		// AudioOutput reads this on every mix, so the change is heard at once
 		Global::get().s.fVolume = static_cast< float >(value) / 100.0f;
 		updateOutputVolumeLabel(value);
+		// Volume is part of an audio profile; while dragging, the highlight waits for the release
+		if (!qsOutputVolume->isSliderDown()) {
+			updateAudioProfileButtons();
+		}
 	});
+	connect(qsOutputVolume, &QSlider::sliderReleased, this, &MainWindow::updateAudioProfileButtons);
 
 	// Keep it usable if the toolbar is docked to the left or right side (custom layout)
 	connect(qtIconToolbar, &QToolBar::orientationChanged, this, [this](Qt::Orientation orientation) {
@@ -760,7 +765,8 @@ void MainWindow::updateAudioProfileButtons() {
 		const QString tip = empty ? tr("Audio profile %1 is empty. Click to save the current audio settings here.")
 										.arg(i + 1)
 								  : tr("Audio profile \"%1\". Click to use it, right-click for more.").arg(name);
-		button->setToolTip(tip);
+		// Plain text, so a name like "<b>" is not rendered as rich text
+		button->setToolTip(Qt::convertFromPlainText(tip));
 		button->setAccessibleName(empty ? tr("Audio profile %1 (empty)").arg(i + 1)
 										: tr("Audio profile %1: %2").arg(i + 1).arg(name));
 	}
@@ -839,6 +845,8 @@ void MainWindow::updateOutputVolumeSlider() {
 	const QSignalBlocker blocker(qsOutputVolume);
 	qsOutputVolume->setValue(percent);
 	updateOutputVolumeLabel(percent);
+	// The blocker skips the slider handler, so volume shortcuts refresh the profile highlight here
+	updateAudioProfileButtons();
 }
 
 void MainWindow::updateOutputVolumeLabel(int percent) {
@@ -847,8 +855,6 @@ void MainWindow::updateOutputVolumeLabel(int percent) {
 				 percent > 100 ? QColor(Qt::red) : qtIconToolbar->palette().color(QPalette::WindowText));
 	qlOutputVolume->setPalette(pal);
 	qlOutputVolume->setText(tr("%1 %").arg(percent));
-	// Volume is part of an audio profile, so the highlighted profile may change
-	updateAudioProfileButtons();
 
 	const QString tip = tr("Output volume: %1 %").arg(percent);
 	qsOutputVolume->setToolTip(tip);
@@ -4679,7 +4685,6 @@ void MainWindow::openConfigDialog() {
 	const int result = dlg->exec();
 	// Apply and OK both change fVolume, Cancel may restore it
 	updateOutputVolumeSlider();
-	updateAudioProfileButtons();
 
 	if (result == QDialog::Accepted) {
 		setupView(false);
