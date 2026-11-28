@@ -21,6 +21,7 @@ Be lazy about the solution, never about reading the code first or about finishin
 - **Comments:** only the "why", in one line.
 - **Deliberate shortcuts:** add a `// shortcut: <the limit>, <when to upgrade>` comment.
 - **Never cut:** trust-boundary validation (network packets, server messages), data-loss handling, security, accessibility, and anything the user asked for.
+- **Audio the user hears:** any change that touches what the user hears (gain, limiter, mixing, volume, cues) must be checked so it can never produce a harmful level, whatever the settings (clamp unvalidated settings, guard NaN/inf, count volume stages applied after yours) and whatever the remote user sends. Run `change-reviewer` with that as the focus before committing. Example: `docs/muminahommia_per_user_auto_gain_limiter_proposal.md`.
 - **End every reply** with one or two lines naming what was skipped or not checked, and any risk.
 
 ## Project notes
