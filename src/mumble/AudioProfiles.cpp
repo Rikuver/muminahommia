@@ -15,11 +15,14 @@ namespace AudioProfiles {
 
 using nlohmann::json;
 
-// Copies every audio setting except the live mute/deafen state and the "popup shown" flag
+// Copies every audio setting except the live mute/deafen state, the "popup shown" flag and the
+// non-sound behaviour settings that happen to live in the audio group (whisper, notification limit, unmute on undeaf)
 static void copyFields(Settings &dst, const Settings &src) {
 #define PROCESS(category, key, variable)                                                                       \
 	if (std::strcmp(#variable, "bMute") != 0 && std::strcmp(#variable, "bDeaf") != 0                           \
-		&& std::strcmp(#variable, "muteCueShown") != 0) {                                                      \
+		&& std::strcmp(#variable, "muteCueShown") != 0 && std::strcmp(#variable, "bWhisperFriends") != 0       \
+		&& std::strcmp(#variable, "iMessageLimitUserThreshold") != 0                                           \
+		&& std::strcmp(#variable, "unmuteOnUndeaf") != 0) {                                                    \
 		dst.variable = src.variable;                                                                           \
 	}
 	AUDIO_SETTINGS
@@ -52,7 +55,10 @@ static json entry(int slot) {
 		return json();
 	}
 	const json parsed = json::parse(list.at(slot).toStdString(), nullptr, false);
-	return parsed.is_object() ? parsed : json();
+	// A hand-edited or corrupt entry counts as empty instead of throwing later
+	const bool valid = parsed.is_object() && parsed.contains("name") && parsed["name"].is_string()
+					   && parsed.contains("data") && parsed["data"].is_object();
+	return valid ? parsed : json();
 }
 
 static void store(int slot, const json &value) {

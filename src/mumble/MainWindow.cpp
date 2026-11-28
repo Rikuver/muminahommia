@@ -775,7 +775,9 @@ void MainWindow::onAudioProfileClicked(int slot) {
 	}
 
 	if (slot == AudioProfiles::activeSlot()) {
-		return; // already in use, a restart would only cause a gap
+		// Already in use, a restart would only cause a gap. The click unchecked the button, so re-check it.
+		updateAudioProfileButtons();
+		return;
 	}
 
 	// Same sequence as ConfigDialog::apply(): devices and processing are only read when audio starts
