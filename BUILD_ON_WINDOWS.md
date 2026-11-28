@@ -14,6 +14,15 @@ On the first run it downloads Mumble's prebuilt dependencies (about 320 MB, extr
 
 The result is **`build\mumble.exe`**. Run it from there, since it loads the plugins in the same folder.
 
+## Copy each finished build to your own folder (optional)
+Create **`build_windows.local.bat`** next to `build_windows.bat` (it isn't part of the repository) with one line naming the folder:
+
+```bat
+set "OUTPUT_DIR=C:\Ohjelmat\MumbleOmaFork"
+```
+
+After every successful build the script copies only what Mumble needs there: `mumble.exe`, its DLLs and `plugins\*.dll`. Close Mumble running from that folder before building, otherwise the copy is skipped with a message (run the script again afterwards; it only copies then). Settings and servers are stored in Windows' app data, not in that folder.
+
 ## Troubleshooting
 - The script stops with a clear message if something is missing (Visual Studio, Python, CMake tools) and says what to install.
 - `LNK1104: cannot open file ...dll`: Mumble is still running from `build\`. Close it and run the script again.
