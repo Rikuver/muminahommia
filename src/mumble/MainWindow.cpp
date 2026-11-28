@@ -868,7 +868,7 @@ void MainWindow::setupPingDisplay() {
 	qlPing = new QLabel(chatRow);
 	qlPing->setObjectName(QLatin1String("qlPing"));
 	qlPing->setAlignment(Qt::AlignCenter);
-	qlPing->setMinimumWidth(qlPing->fontMetrics().boundingRect(tr("Ping: %1 ms").arg(999)).width() + 8);
+	qlPing->setMinimumWidth(qlPing->fontMetrics().boundingRect(tr("%1ms").arg(999)).width() + 8);
 	// No accessible name: screen readers then read the label text itself, number included
 	qlPing->setAccessibleDescription(tr("Ping to server"));
 
@@ -901,10 +901,10 @@ void MainWindow::updatePingDisplay() {
 
 	QString colour;
 	if (ping < 0.0) {
-		qlPing->setText(tr("Ping: -"));
+		qlPing->setText(QStringLiteral("-"));
 	} else {
 		const int ms = static_cast< int >(ping + 0.5);
-		qlPing->setText(tr("Ping: %1 ms").arg(ms));
+		qlPing->setText(tr("%1ms").arg(ms));
 		// shortcut: fixed colours, readable on light and dark themes; the number is always shown too
 		colour = ms < 80 ? QLatin1String("#3fa34d") : (ms < 150 ? QLatin1String("#d08a1c") : QLatin1String("#d0453a"));
 	}
@@ -4205,27 +4205,16 @@ void MainWindow::qtvUserCurrentChanged(const QModelIndex &, const QModelIndex &)
 }
 
 void MainWindow::updateChatBar() {
-	Channel *c = pmModel->getChannel(qtvUsers->currentIndex());
-
 	LogTextBrowser *privateTab = currentPrivateLog();
 
+	// No "Type message to ..." hint; the chat bar only shows text when sending isn't possible
 	if (Global::get().uiSession == 0) {
 		qteChat->setDefaultText(tr("<center>Not connected</center>"), true);
-	} else if (privateTab) {
-		// Private chat tab: the tab decides the target, not the tree selection
+	} else if (privateTab && privateTab->property("session").toUInt() == 0) {
 		const QString name = privateTab->property("chatName").toString().toHtmlEscaped();
-		if (privateTab->property("session").toUInt() != 0) {
-			qteChat->setDefaultText(tr("<center>Type message to user '%1' here</center>").arg(name));
-		} else {
-			qteChat->setDefaultText(tr("<center>'%1' is offline, messages can't be sent</center>").arg(name), true);
-		}
+		qteChat->setDefaultText(tr("<center>'%1' is offline, messages can't be sent</center>").arg(name), true);
 	} else {
-		// Channel tree target (a selected user means that user's channel)
-		if (!Global::get().s.bChatBarUseSelection || !c) // If no channel selected fallback to current one
-			c = ClientUser::get(Global::get().uiSession)->cChannel;
-
-		qteChat->setDefaultText(
-			tr("<center>Type message to channel '%1' here</center>").arg(c->qsName.toHtmlEscaped()));
+		qteChat->setDefaultText(QString());
 	}
 
 	updateMenuPermissions();
