@@ -57,6 +57,12 @@ enum Type {
 	HelpAbout,
 	HelpAboutQt,
 	HelpVersionCheck,
+	// Audio profile 1 to 5 (must stay consecutive, see AudioProfiles::Count)
+	AudioProfile1,
+	AudioProfile2,
+	AudioProfile3,
+	AudioProfile4,
+	AudioProfile5,
 };
 
 // A few assertions meant to catch, if anyone inserts a new value in-between instead of appending

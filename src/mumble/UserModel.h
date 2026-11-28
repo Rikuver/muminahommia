@@ -104,6 +104,8 @@ protected:
 public:
 	UserModel(QObject *parent = 0);
 	~UserModel() Q_DECL_OVERRIDE;
+	/// Re-reads the user list colours (Customisation page) and repaints
+	void reloadAppearance();
 
 	QModelIndex index(ClientUser *, int column = 0) const;
 	QModelIndex index(Channel *, int column = 0) const;

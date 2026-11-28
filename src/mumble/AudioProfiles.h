@@ -20,6 +20,8 @@ void rename(int slot, const QString &newName);
 void clear(int slot);
 /// The first slot whose saved audio settings equal the current ones, -1 when none does
 int activeSlot();
+/// Plain text list of every setting a profile covers with the slot's saved value ("default" when not stored)
+QString describe(int slot);
 /// Copies the slot's audio settings into the live settings. The caller restarts audio and saves settings.
 void apply(int slot);
 

@@ -19,6 +19,7 @@
 #include "ServerHandler.h"
 #include "Usage.h"
 #include "User.h"
+#include "UserListAppearance.h"
 #include "VolumeAdjustment.h"
 #include "Global.h"
 
@@ -233,11 +234,6 @@ QString ModelItem::hash() const {
 }
 
 UserModel::UserModel(QObject *p) : QAbstractItemModel(p) {
-	qiTalkingOff      = QIcon(QLatin1String("skin:talking_off.svg"));
-	qiTalkingOn       = QIcon(QLatin1String("skin:talking_on.svg"));
-	qiTalkingMuted    = QIcon(QLatin1String("skin:talking_muted.svg"));
-	qiTalkingShout    = QIcon(QLatin1String("skin:talking_alt.svg"));
-	qiTalkingWhisper  = QIcon(QLatin1String("skin:talking_whisper.svg"));
 	qiPrioritySpeaker = QIcon(QLatin1String("skin:priority_speaker.svg"));
 	qiRecording       = QIcon(QLatin1String("skin:actions/media-record.svg"));
 	qiMutedPushToMute.addFile(QLatin1String("skin:muted_pushtomute.svg"));
@@ -268,6 +264,8 @@ UserModel::UserModel(QObject *p) : QAbstractItemModel(p) {
 	bClicked            = false;
 
 	miRoot = new ModelItem(Channel::get(Channel::ROOT_ID));
+
+	reloadAppearance();
 }
 
 UserModel::~UserModel() {
@@ -399,6 +397,20 @@ QString UserModel::stringIndex(const QModelIndex &idx) const {
 		return QString::fromLatin1("C:%1 [%2,%3]").arg(item->cChan->qsName).arg(idx.row()).arg(idx.column());
 }
 
+void UserModel::reloadAppearance() {
+	using namespace UserListAppearance;
+	UserListAppearance::reload();
+	qiTalkingOff     = tintedOrb(QIcon(QLatin1String("skin:talking_off.svg")), OrbIdle);
+	qiTalkingOn      = tintedOrb(QIcon(QLatin1String("skin:talking_on.svg")), OrbTalking);
+	qiTalkingMuted   = tintedOrb(QIcon(QLatin1String("skin:talking_muted.svg")), OrbMutedTalking);
+	qiTalkingShout   = tintedOrb(QIcon(QLatin1String("skin:talking_alt.svg")), OrbShouting);
+	qiTalkingWhisper = tintedOrb(QIcon(QLatin1String("skin:talking_whisper.svg")), OrbWhispering);
+
+	// Repaints every row; no rows move
+	emit layoutAboutToBeChanged();
+	emit layoutChanged();
+}
+
 QModelIndex UserModel::getSelectedIndex() const {
 	QTreeView *v = Global::get().mw->qtvUsers;
 	if (v) {
@@ -516,6 +528,20 @@ QVariant UserModel::data(const QModelIndex &idx, int role) const {
 				if (!p->qsFriendName.isEmpty() && !item->isListener)
 					l << qiFriend;
 				return l;
+			case Qt::BackgroundRole:
+				if (idx.column() == 0 && !item->isListener) {
+					const QColor colour = UserListAppearance::rowColour(p);
+					if (colour.isValid())
+						return QBrush(colour);
+				}
+				break;
+			case Qt::ForegroundRole:
+				if (idx.column() == 0 && !item->isListener) {
+					const QColor colour = UserListAppearance::nameColour(p);
+					if (colour.isValid())
+						return QBrush(colour);
+				}
+				break;
 			case Qt::AccessibleTextRole:
 				if (item->isListener) {
 					return tr("Channel Listener");

@@ -43,6 +43,8 @@ void UserDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, 
 
 	QStyleOptionViewItem o = option;
 	initStyleOption(&o, index);
+	// Already filled above; filling it again would double a translucent tint
+	o.backgroundBrush = Qt::NoBrush;
 
 	QStyle *style        = o.widget->style();
 	QIcon::Mode iconMode = QIcon::Normal;
