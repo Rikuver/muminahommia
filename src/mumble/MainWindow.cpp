@@ -460,6 +460,8 @@ void MainWindow::setupGui() {
 	qtwLogTabs->setDocumentMode(true);
 	qtwLogTabs->setTabsClosable(true);
 	qtwLogTabs->setMovable(true);
+	// Tabs sit at the bottom of the chat, right above the chat bar
+	qtwLogTabs->setTabPosition(QTabWidget::South);
 	qteSystemLog = createLogTab(tr("Server and system messages"));
 	qteSystemLog->setObjectName(QLatin1String("qteSystemLog"));
 	qteLog->setProperty("chatName", tr("Chat"));
