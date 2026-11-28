@@ -30,3 +30,7 @@ Source: the 26 sessions in `C:\Users\Meh\.claude\projects\C--Users-Meh-Desktop-P
 6. **Lower floor (optional, outside this repo):** the CLI `claude --lean-main` starts at ~16k per turn instead of the desktop app's ~58k. Only worth it for long implementation sessions where you don't need the desktop app's plan/wrap-up panel; a per-project `.claude/agents/lean-main.md` would route to `mumble-scout`, `change-reviewer` and the build skill. How: `C:\Users\Meh\Desktop\Projects\_Generic\Claude_information\claude_code\lean_main_agent_tool_usage_analysis_2026_11_28.md`.
 
 Already working well: `mumble-scout` and `change-reviewer` are used instead of general-purpose (14 of 16 agent calls), Grep is always scoped to a path, and most reads are ranged.
+
+## Status
+
+Done 2026-11-28: 1 (`build_windows_compile_only_no_link.bat` + skill section), 2-3 (CLAUDE.md "Token economy"), 4 (`change-reviewer.md` step 2). Not done: 5 (CRLF helper, optional), 6 (lean-main, optional). Re-check: rerun the script with `--since 2026-11-29` after ~2 weeks and compare turns per session, re-reads of MainWindow.cpp and build errors.

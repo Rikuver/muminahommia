@@ -29,7 +29,13 @@ Be lazy about the solution, never about reading the code first or about finishin
 - **Customisation settings:** every setting a customisation adds goes on the Customisation page in the settings dialog, not on the stock Mumble pages. When a customisation would benefit from user control (on/off, a limit, a path), add a setting for it there; keep defaults sensible so it works untouched.
 - The local build environment has Qt 5 only. Upstream master needs Qt 6, so test features on the 1.5.x line.
 - Subagents: `mumble-scout` (read-only lookups, Haiku) instead of general-purpose/Explore; `change-reviewer` (read-only review, Sonnet) before committing.
-- Building and running: skill `build-mumble-windows` (`.claude/skills/build-mumble-windows/SKILL.md`).
+- Building and running: skill `build-mumble-windows` (`.claude/skills/build-mumble-windows/SKILL.md`). To check a change compiles, run `build_windows_compile_only_no_link.bat` (no link, Mumble can stay open); full build only to run the app.
+
+## Token economy
+
+- **Big files** (`MainWindow.cpp` 4.8k lines, `Settings.cpp`, `GlobalShortcut_win.cpp`, `Log.cpp`): find the function with `grep -n 'Class::name' <file>` and Read about 60 lines around it; never the whole file. Don't re-read a range already in context unless it was edited since.
+- **Diffs:** `git diff --stat` / `git show --stat` first, then one file at a time (`git diff -U3 -- <file>`); skip `.ui` hunks unless the change is UI. When a large output was saved to a file, `grep` that file instead of reading it.
+- **Long sessions cost ~3x per turn:** when an investigation doc is written or a commit lands and more work remains, write "Current state / Next step" into the topic doc and tell the user to start a fresh session with `@docs/<doc>.md`.
 - Design notes: `docs/muminahommia_poke_and_chat_tabs_design.md`.
 - Persistent chat log and Customisation settings page: `docs/muminahommia_persistent_chat_log_and_customisation_settings_investigation.md`.
 - Pasting an image into the chat bar without sending it (investigation): `docs/muminahommia_paste_image_into_chat_bar_without_autosend_investigation.md`.
