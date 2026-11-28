@@ -24,6 +24,18 @@ public slots:
 	void load(const Settings &r) Q_DECL_OVERRIDE;
 	void on_qpbClearChatHistory_clicked();
 	void on_qpbChatHistoryBrowse_clicked();
+	void on_qpbToolbarLeft_clicked();
+	void on_qpbToolbarRight_clicked();
+	void on_qpbToolbarHideShow_clicked();
+	void on_qpbToolbarAddSeparator_clicked();
+	void on_qpbToolbarReset_clicked();
+
+private:
+	void fillToolbarLists(const QStringList &layout);
+	QListWidget *activeToolbarList() const;
+	void moveToolbarRow(int delta);
+	/// Separators only make sense in the shown list
+	void purgeHiddenSeparators();
 };
 
 #endif

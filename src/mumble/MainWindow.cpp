@@ -45,6 +45,7 @@
 #include "TalkingUI.h"
 #include "TextMessage.h"
 #include "Themes.h"
+#include "ToolbarLayout.h"
 #include "Tokens.h"
 #include "User.h"
 #include "UserEdit.h"
@@ -579,8 +580,7 @@ void MainWindow::setupGui() {
 	qcbTransmitMode->addItem(tr("Voice Activity"));
 	qcbTransmitMode->addItem(tr("Push-to-Talk"));
 
-	qaTransmitModeSeparator = qtIconToolbar->insertSeparator(qaConfigDialog);
-	qaTransmitMode          = qtIconToolbar->insertWidget(qaTransmitModeSeparator, qcbTransmitMode);
+	qaTransmitMode = qtIconToolbar->addWidget(qcbTransmitMode);
 
 	connect(qcbTransmitMode, SIGNAL(activated(int)), this, SLOT(qcbTransmitMode_activated(int)));
 
@@ -641,8 +641,8 @@ void MainWindow::setupOutputVolumeSlider() {
 	qlOutputVolume->setAlignment(Qt::AlignVCenter | Qt::AlignRight);
 	qlOutputVolume->setMinimumWidth(qlOutputVolume->fontMetrics().boundingRect(tr("%1 %").arg(200)).width() + 6);
 
-	qtIconToolbar->addWidget(qsOutputVolume);
-	qtIconToolbar->addWidget(qlOutputVolume);
+	qaOutputVolumeSlider = qtIconToolbar->addWidget(qsOutputVolume);
+	qaOutputVolumeLabel  = qtIconToolbar->addWidget(qlOutputVolume);
 
 	connect(qsOutputVolume, &QSlider::valueChanged, this, [this](int value) {
 		// AudioOutput reads this on every mix, so the change is heard at once
@@ -663,6 +663,57 @@ void MainWindow::setupOutputVolumeSlider() {
 	});
 
 	updateOutputVolumeSlider();
+}
+
+void MainWindow::updateToolbarLayout() {
+	const QHash< QString, QList< QAction * > > byId = {
+		{ QLatin1String("connect"), { qaServerConnect } },
+		{ QLatin1String("info"), { qaServerInformation } },
+		{ QLatin1String("mute"), { qaAudioMute } },
+		{ QLatin1String("deafen"), { qaAudioDeaf } },
+		{ QLatin1String("record"), { qaRecording } },
+		{ QLatin1String("comment"), { qaSelfComment } },
+		{ QLatin1String("transmit"), { qaTransmitMode } },
+		{ QLatin1String("config"), { qaConfigDialog } },
+		{ QLatin1String("filter"), { qaFilterToggle } },
+		{ QLatin1String("search"), { qaSearch } },
+		{ QLatin1String("volume"), { qaOutputVolumeSlider, qaOutputVolumeLabel } }
+	};
+
+	// nullptr in the list = separator
+	QList< QAction * > order;
+	for (const QString &token : ToolbarLayout::normalized(Global::get().s.qslToolbarLayout)) {
+		if (token.startsWith(QLatin1Char('!'))) {
+			continue;
+		}
+		if (token == QLatin1String("|")) {
+			if (!order.isEmpty() && order.last()) {
+				order.append(nullptr);
+			}
+			continue;
+		}
+		if (token == QLatin1String("transmit") && !Global::get().s.bShowTransmitModeComboBox) {
+			continue;
+		}
+		order += byId.value(token);
+	}
+	while (!order.isEmpty() && !order.last()) {
+		order.removeLast();
+	}
+
+	for (QAction *action : qtIconToolbar->actions()) {
+		qtIconToolbar->removeAction(action);
+		if (action->isSeparator()) {
+			delete action;
+		}
+	}
+	for (QAction *action : order) {
+		if (action) {
+			qtIconToolbar->addAction(action);
+		} else {
+			qtIconToolbar->addSeparator();
+		}
+	}
 }
 
 void MainWindow::updateOutputVolumeSlider() {
@@ -1733,15 +1784,8 @@ void MainWindow::setupView(bool toggle_minimize) {
 		qdwMinimalViewNote->show();
 	}
 
-	// Display the Transmit Mode Dropdown, if configured to do so, otherwise
-	// hide it.
-	if (Global::get().s.bShowTransmitModeComboBox) {
-		qaTransmitMode->setVisible(true);
-		qaTransmitModeSeparator->setVisible(true);
-	} else {
-		qaTransmitMode->setVisible(false);
-		qaTransmitModeSeparator->setVisible(false);
-	}
+	// Also shows or hides the Transmit Mode Dropdown, depending on its setting
+	updateToolbarLayout();
 
 	show();
 	activateWindow();

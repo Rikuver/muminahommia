@@ -217,7 +217,11 @@ protected:
 
 	MUComboBox *qcbTransmitMode;
 	QAction *qaTransmitMode;
-	QAction *qaTransmitModeSeparator;
+
+	// Order and visibility of the icon toolbar buttons come from Settings::qslToolbarLayout
+	QAction *qaOutputVolumeSlider = nullptr;
+	QAction *qaOutputVolumeLabel  = nullptr;
+	void updateToolbarLayout();
 
 	// Output volume slider on the icon toolbar (same value as Settings -> Audio Output -> Output volume)
 	QSlider *qsOutputVolume = nullptr;

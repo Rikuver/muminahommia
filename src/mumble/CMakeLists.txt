@@ -254,6 +254,7 @@ set(MUMBLE_SOURCES
 	"ThemeInfo.h"
 	"Themes.cpp"
 	"Themes.h"
+	"ToolbarLayout.h"
 	"Tokens.cpp"
 	"Tokens.h"
 	"Tokens.ui"

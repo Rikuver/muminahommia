@@ -212,6 +212,7 @@ const SettingsKey CHAT_HISTORY_STORE_IMAGES_KEY        = { "chat_history_store_i
 const SettingsKey CHAT_HISTORY_DIRECTORY_KEY           = { "chat_history_directory" };
 const SettingsKey CHAT_SEND_AS_TYPED_KEY               = { "chat_send_as_typed" };
 const SettingsKey CHAT_STRIP_RECEIVED_FORMATTING_KEY   = { "chat_strip_received_formatting" };
+const SettingsKey TOOLBAR_LAYOUT_KEY                   = { "toolbar_layout" };
 
 // Last connection
 const SettingsKey LAST_USERNAME_KEY    = { "username" };

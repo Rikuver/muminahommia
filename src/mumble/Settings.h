@@ -382,6 +382,8 @@ struct Settings {
 	bool bChatSendAsTyped = true;
 	/// Others' messages are shown without bold, colours, fonts, ... (links and images kept)
 	bool bChatStripReceivedFormatting = true;
+	/// Top bar buttons, order and hidden ones, empty = stock layout (see ToolbarLayout.h)
+	QStringList qslToolbarLayout = {};
 
 	QPoint qpTalkingUI_Position              = UNSPECIFIED_POSITION;
 	bool bShowTalkingUI                      = false;
