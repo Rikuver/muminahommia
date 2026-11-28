@@ -53,4 +53,5 @@ CMakeSettings.json
 
 # Local only, not part of the repository
 /mumble-build-env/
+/build_windows.local.bat
 /mumble-scripts/

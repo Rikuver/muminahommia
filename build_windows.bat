@@ -21,6 +21,12 @@ set "ENV_STORE=%ROOT%\mumble-build-env"
 set "ENV_DIR=%ENV_STORE%\%ENV_NAME%"
 set "BUILD=%ROOT%\build"
 
+:: Optional local settings that are not part of the repository (see BUILD_ON_WINDOWS.md):
+:: build_windows.local.bat can set OUTPUT_DIR, a folder that receives a clean copy of
+:: the finished Mumble (only the files it needs) after every successful build.
+set "OUTPUT_DIR="
+if exist "%ROOT%\build_windows.local.bat" call "%ROOT%\build_windows.local.bat"
+
 echo.
 echo === Mumble build (Windows x64, Release) ===
 echo Source: %ROOT%
@@ -87,6 +93,24 @@ if errorlevel 1 goto :mumble_running
 cmake --build "%BUILD%" --target mumble
 if errorlevel 1 goto :build_failed
 
+if not defined OUTPUT_DIR goto :done
+echo       Copying the finished Mumble to "%OUTPUT_DIR%"...
+:: A running Mumble from the output folder locks mumble.exe, so the copy would fail
+powershell -NoProfile -Command "if (Get-Process mumble -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '%OUTPUT_DIR%\*' }) { exit 1 }"
+if errorlevel 1 goto :output_in_use
+:: Only what Mumble needs to run; robocopy exit codes below 8 mean success
+robocopy "%BUILD%" "%OUTPUT_DIR%" mumble.exe *.dll /NJH /NJS /NFL /NDL /NP >nul
+if errorlevel 8 goto :copy_failed
+robocopy "%BUILD%\plugins" "%OUTPUT_DIR%\plugins" *.dll /NJH /NJS /NFL /NDL /NP >nul
+if errorlevel 8 goto :copy_failed
+
+echo.
+echo === Done ===
+echo Run Mumble: "%OUTPUT_DIR%\mumble.exe"
+echo (Keep the files in that folder together: mumble.exe loads the DLLs and plugins next to it.)
+goto :end
+
+:done
 echo.
 echo === Done ===
 echo Run Mumble: "%BUILD%\mumble.exe"
@@ -138,6 +162,16 @@ goto :fail
 :build_failed
 echo.
 echo ERROR: The build failed, see the messages above.
+goto :fail
+:output_in_use
+echo.
+echo The build finished, but Mumble is running from "%OUTPUT_DIR%", so it wasn't updated.
+echo Close Mumble and run this script again: it only copies the files then.
+goto :fail
+:copy_failed
+echo.
+echo ERROR: Copying the finished Mumble to "%OUTPUT_DIR%" failed (folder not writable?).
+echo The build itself is fine: "%BUILD%\mumble.exe"
 goto :fail
 
 :fail
