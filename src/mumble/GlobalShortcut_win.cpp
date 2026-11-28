@@ -598,7 +598,11 @@ LRESULT CALLBACK GlobalShortcutWin::keyboardHookProc(int code, WPARAM wParam, LP
 			// Let everything that isn't suppressible through right away, without taking any lock.
 			if (slot != SUPPRESS_INVALID_SLOT && self->m_suppressible[slot]
 				&& self->handleHookedButton(slot, QVariant::fromValue(input), down)) {
-				return 1;
+				// If Windows saw the press anyway (elevated window, hook timeout, suppression enabled mid-press),
+				// blocking the release would leave the key held in every application.
+				if (down || !(GetAsyncKeyState(static_cast< int >(info->vkCode)) & 0x8000)) {
+					return 1;
+				}
 			}
 		}
 	}
