@@ -455,9 +455,13 @@ bool AudioOutputSpeech::prepareSampleBuffer(unsigned int frameCount) {
 			params.attackMs   = static_cast< float >(s.iAutoGainAttackMs);
 			params.releaseMs  = static_cast< float >(s.iAutoGainReleaseMs);
 			params.gateDb     = static_cast< float >(s.iAutoGainGateDb);
-			params.ceilingDb  = static_cast< float >(s.iAutoGainCeilingDb);
+			// Local volume and the suggested adjustment are applied after this, so lower the limit by that much
+			const float later = std::max(p->getLocalVolumeAdjustments() * m_suggestedVolumeAdjustment, 1e-3f);
+			params.ceilingDb  = static_cast< float >(s.iAutoGainCeilingDb) - 20.f * std::log10(later);
 			AutoGainLimiter::process(pfBuffer + iBufferFilled, outlen, channels, static_cast< float >(iMixerFreq),
 									 params, p->autoGainState);
+		} else if (p) {
+			p->autoGainState = AutoGainLimiter::State(); // reset here, not from the GUI thread
 		}
 		iBufferFilled += outlen * channels;
 	}

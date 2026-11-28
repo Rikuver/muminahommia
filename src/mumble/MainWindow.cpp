@@ -2298,7 +2298,6 @@ void MainWindow::on_qaUserAutoGain_triggered() {
 	}
 
 	p->bAutoGain = qaUserAutoGain->isChecked();
-	p->autoGainState = {};
 	if (!p->qsHash.isEmpty()) {
 		Global::get().db->setUserAutoGain(p->qsHash, p->bAutoGain);
 	} else {

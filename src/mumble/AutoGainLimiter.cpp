@@ -41,27 +41,39 @@ void process(float *samples, std::size_t frames, unsigned int channels, float sa
 		return;
 	}
 
+	// Settings come from a file or a profile and may hold anything: clamp to the ranges of the settings page
+	const auto bound = [](float v, float lo, float hi) { return std::isfinite(v) ? std::max(lo, std::min(v, hi)) : lo; };
+	const float targetDb  = bound(params.targetDb, -60.f, -3.f);
+	const float attackMs  = bound(params.attackMs, 1.f, 2000.f);
+	const float releaseMs = bound(params.releaseMs, 50.f, 10000.f);
+	const float gateDb    = bound(params.gateDb, -90.f, -20.f);
+	const float ceilingDb = bound(params.ceilingDb, -120.f, 0.f); // never above full scale, so there is always a limit
+
 	const float seconds = static_cast< float >(frames) / sampleRate;
-	const float minGain = fromDb(-std::fabs(params.maxCutDb));
-	const float maxGain = fromDb(std::fabs(params.maxBoostDb));
+	const float minGain = fromDb(-bound(params.maxCutDb, 0.f, 30.f));
+	const float maxGain = fromDb(bound(params.maxBoostDb, 0.f, 30.f));
 
 	// Silence, padding and concealed packets sit under the gate: keep the gain as it is
-	if (rms > fromDb(params.gateDb)) {
-		const float desired = std::max(minGain, std::min(fromDb(params.targetDb) / rms, maxGain));
-		const float k       = smoothing(seconds, desired < state.gain ? params.attackMs : params.releaseMs);
+	if (rms > fromDb(gateDb)) {
+		const float desired = std::max(minGain, std::min(fromDb(targetDb) / rms, maxGain));
+		const float k       = smoothing(seconds, desired < state.gain ? attackMs : releaseMs);
 		state.gain += (desired - state.gain) * k;
 	}
 	state.gain = std::max(minGain, std::min(state.gain, maxGain));
 
 	// Limiter: drops at once to whatever keeps this chunk's peak under the ceiling, then lets go smoothly
 	state.limiterGain += (1.f - state.limiterGain) * smoothing(seconds, 100.f);
-	if (params.ceilingDb < 0.f && peak > 0.f) {
-		state.limiterGain = std::min(state.limiterGain, fromDb(params.ceilingDb) / (peak * state.gain));
+	if (peak > 0.f) {
+		state.limiterGain = std::min(state.limiterGain, fromDb(ceilingDb) / (peak * state.gain));
 	}
 	state.limiterGain = std::min(state.limiterGain, 1.f);
 
 	// Falling gain takes effect from the first sample; rising gain is ramped to avoid clicks
 	const float target = state.gain * state.limiterGain;
+	if (!std::isfinite(target) || !std::isfinite(state.applied)) {
+		state = State();
+		return;
+	}
 	const float start  = target < state.applied ? target : state.applied;
 	const float step   = (target - start) / static_cast< float >(frames);
 	for (std::size_t f = 0; f < frames; ++f) {

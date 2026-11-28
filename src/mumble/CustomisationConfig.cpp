@@ -137,7 +137,7 @@ void CustomisationConfig::setupAutoGain() {
 		{ tr("Silence threshold"), tr(" dB"), -90, -20,
 		  tr("Anything quieter than this (silence, background noise) does not change the volume.") },
 		{ tr("Peak limit"), tr(" dB"), -30, 0,
-		  tr("Nothing is allowed above this level, even a sudden shout after a whisper. 0 turns the limit off.") },
+		  tr("Nothing is allowed above this level, even a sudden shout after a whisper. 0 is full scale; the limit cannot be turned off.") },
 	};
 	for (int i = 0; i < 7; ++i) {
 		QLabel *label = new QLabel(rows[i].label, this);

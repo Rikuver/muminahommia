@@ -16,7 +16,7 @@ struct Params {
 	float attackMs    = 50.f;  ///< how fast the gain falls when the user gets louder
 	float releaseMs   = 1000.f; ///< how fast the gain rises when the user gets quieter
 	float gateDb      = -50.f; ///< chunks quieter than this leave the gain untouched
-	float ceilingDb   = -6.f;  ///< peak limit after gain, 0 or more = limiter off
+	float ceilingDb   = -6.f;  ///< peak limit after gain (at most 0 = full scale, the limiter is always on)
 };
 
 /// Kept per user, so the gain carries over from one sentence to the next
