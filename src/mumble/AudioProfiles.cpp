@@ -9,6 +9,9 @@
 
 #include <nlohmann/json.hpp>
 
+#include <QtCore/QHash>
+#include <QtCore/QObject>
+
 #include <cstring>
 
 namespace AudioProfiles {
@@ -114,6 +117,91 @@ int activeSlot() {
 		}
 	}
 	return -1;
+}
+
+QString describe(int slot) {
+	const json e          = entry(slot);
+	const json data       = e.is_null() ? json::object() : e["data"];
+	const bool hasProfile = !e.is_null();
+	QString text;
+	// Names as shown in the Audio Input / Output / Positional Audio settings pages; unlisted keys show the file key
+	static const QHash< QString, QString > labels = {
+		{ "atTransmit", QObject::tr("Transmission mode") },
+		{ "uiDoublePush", QObject::tr("Double push delay") },
+		{ "pttHold", QObject::tr("Push-to-talk hold") },
+		{ "audioCueEnabledPTT", QObject::tr("Transmission cue (push-to-talk)") },
+		{ "audioCueEnabledVAD", QObject::tr("Transmission cue (voice activity)") },
+		{ "qsTxAudioCueOn", QObject::tr("Cue sound: start talking") },
+		{ "qsTxAudioCueOff", QObject::tr("Cue sound: stop talking") },
+		{ "bTxMuteCue", QObject::tr("Play cue when muted and talking") },
+		{ "qsTxMuteCue", QObject::tr("Muted-talking cue sound") },
+		{ "iQuality", QObject::tr("Audio quality (bitrate)") },
+		{ "iMinLoudness", QObject::tr("Max. amplification") },
+		{ "fVolume", QObject::tr("Input volume") },
+		{ "fOtherVolume", QObject::tr("Volume of other applications while talking") },
+		{ "bAttenuateOthers", QObject::tr("Attenuate applications by speaker") },
+		{ "bAttenuateOthersOnTalk", QObject::tr("Attenuate applications while talking") },
+		{ "bAttenuateUsersOnPrioritySpeak", QObject::tr("Attenuate users on priority speaker") },
+		{ "bOnlyAttenuateSameOutput", QObject::tr("Only attenuate applications on the same output") },
+		{ "bAttenuateLoopbacks", QObject::tr("Attenuate during loopback") },
+		{ "vsVAD", QObject::tr("Voice activity detection type") },
+		{ "fVADmin", QObject::tr("Voice activity: silence below") },
+		{ "fVADmax", QObject::tr("Voice activity: speech above") },
+		{ "noiseCancelMode", QObject::tr("Noise suppression") },
+		{ "iSpeexNoiseCancelStrength", QObject::tr("Speex noise suppression strength") },
+		{ "uiAudioInputChannelMask", QObject::tr("Input channels") },
+		{ "bAllowLowDelay", QObject::tr("Allow low delay mode") },
+		{ "iVoiceHold", QObject::tr("Voice hold") },
+		{ "iOutputDelay", QObject::tr("Output delay") },
+		{ "echoOption", QObject::tr("Echo cancellation") },
+		{ "bExclusiveInput", QObject::tr("Exclusive input mode") },
+		{ "bExclusiveOutput", QObject::tr("Exclusive output mode") },
+		{ "qsAudioInput", QObject::tr("Input system") },
+		{ "qsAudioOutput", QObject::tr("Output system") },
+		{ "notificationVolume", QObject::tr("Notification volume") },
+		{ "cueVolume", QObject::tr("Cue volume") },
+		{ "bPositionalAudio", QObject::tr("Positional audio") },
+		{ "fAudioMinDistance", QObject::tr("Minimum distance") },
+		{ "fAudioMaxDistance", QObject::tr("Maximum distance") },
+		{ "fAudioMaxDistVolume", QObject::tr("Minimum volume") },
+		{ "fAudioBloom", QObject::tr("Bloom") },
+		{ "bPositionalHeadphone", QObject::tr("Headphone mode") },
+		{ "bTransmitPosition", QObject::tr("Transmit position") },
+		{ "iJitterBufferSize", QObject::tr("Jitter buffer") },
+		{ "iFramesPerPacket", QObject::tr("Audio per packet") },
+		{ "bASIOEnable", QObject::tr("ASIO enabled") },
+		{ "qsWASAPIInput", QObject::tr("WASAPI input device") },
+		{ "qsWASAPIOutput", QObject::tr("WASAPI output device") },
+		{ "qsWASAPIRole", QObject::tr("WASAPI role") },
+	};
+	const auto add = [&](const char *category, const char *key, const char *variable, bool excluded) {
+		if (excluded) {
+			return;
+		}
+		const QString label = labels.value(QString::fromLatin1(variable), QString::fromLatin1(key));
+		QString value = QObject::tr("(not saved)");
+		if (hasProfile) {
+			value = QObject::tr("default");
+			if (data.contains(category) && data[category].contains(key)) {
+				const json &v = data[category][key];
+				value         = QString::fromStdString(v.is_string() ? v.get< std::string >() : v.dump());
+			}
+		}
+		text += QString::fromLatin1("%1: %2\n").arg(label, value);
+	};
+#define PROCESS(category, key, variable)                                                                       \
+	add(#category, static_cast< const char * >(SettingsKeys::key), #variable,                                  \
+		std::strcmp(#variable, "bMute") == 0 || std::strcmp(#variable, "bDeaf") == 0                           \
+			|| std::strcmp(#variable, "muteCueShown") == 0 || std::strcmp(#variable, "bWhisperFriends") == 0   \
+			|| std::strcmp(#variable, "iMessageLimitUserThreshold") == 0                                       \
+			|| std::strcmp(#variable, "unmuteOnUndeaf") == 0);
+	AUDIO_SETTINGS
+	POSITIONAL_AUDIO_SETTINGS
+	AUDIO_BACKEND_SETTINGS
+#undef PROCESS
+	add("network", SettingsKeys::JITTER_BUFFER_SIZE_KEY, "iJitterBufferSize", false);
+	add("network", SettingsKeys::FRAMES_PER_PACKET_KEY, "iFramesPerPacket", false);
+	return text;
 }
 
 void apply(int slot) {
