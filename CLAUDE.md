@@ -36,3 +36,4 @@ Be lazy about the solution, never about reading the code first or about finishin
 - Input lag while gaming (Windows audit, ranked fixes): `docs/muminahommia_gaming_input_lag_audit_shortcuts_overlay_positional_audio.md`.
 - UI appearance editor (orb colours, muted-row tint), evaluation and plan: `docs/muminahommia_ui_appearance_editor_user_list_colours_evaluation.md`.
 - Porting Harri's tab design (`origin/harri-build`) onto main, current state and plan: `docs/muminahommia_harri_build_tab_design_port_handoff.md`.
+- Claude session analysis, token waste and ranked customisation ideas: `docs/muminahommia_claude_session_analysis_token_efficiency_customisation_2026_11_28.md`.
